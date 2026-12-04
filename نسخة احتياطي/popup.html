@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>أدوات الحمامصى</title>
+<link href="popup.css" rel="stylesheet"/>
+<link href="v127-typography.css" rel="stylesheet"/>
+<link href="v128-typography.css" rel="stylesheet"/>
+<link href="release-mobile.css" rel="stylesheet"/>
+<script src="mobile-ui.js"></script>
+
+<style id="hamamsy-inline-css">
+/* نمط موحّد مع واجهة الأداة */
+.hamamsy-stack{display:flex;flex-direction:column;gap:8px;width:100%}
+.hamamsy-cat-label{
+  font-size:11px;font-weight:800;color:var(--accent,#38bdf8);margin:6px 0 0;
+  padding:8px 4px 2px;border-top:1px dashed rgba(148,163,184,.28);letter-spacing:.2px
+}
+.hamamsy-cat-label:first-child{border-top:none;padding-top:0;margin-top:0}
+.hamamsy-tool-btn{
+  width:100%;display:flex;flex-direction:column;align-items:stretch;gap:3px;
+  text-align:right;padding:12px 14px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(148,163,184,.25);
+  background:var(--btn-bg, linear-gradient(135deg,rgba(51,65,85,.55),rgba(30,41,59,.55)));
+  color:inherit;font:inherit;font-size:13px;line-height:1.35;transition:.15s ease;
+}
+.hamamsy-tool-btn:hover{
+  border-color:var(--accent,#0ea5e9);
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(14,165,233,.18);
+}
+.hamamsy-tool-btn .row-title{display:flex;align-items:center;gap:8px;font-weight:700}
+.hamamsy-tool-btn .row-title .ic{font-size:16px;line-height:1}
+.hamamsy-tool-btn small{opacity:.78;font-size:11px;padding-right:24px}
+#hamamsy-search{
+  width:100%;padding:9px 12px;border-radius:10px;box-sizing:border-box;
+  border:1px solid rgba(148,163,184,.28);
+  background:var(--bg-input,rgba(15,23,42,.9));color:inherit;font:inherit;font-size:12px
+}
+#hamamsy-tools-status{font-size:11px;color:#94a3b8;margin:2px 0 0;min-height:16px}
+.brand-wordmark-text,.auth-brand-wordmark{font-weight:800;letter-spacing:.3px}
+
+.settings-panel{display:flex;flex-direction:column;gap:12px;padding:4px 2px 8px}
+.settings-group{background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:10px 12px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.settings-label{font-weight:700;font-size:13px;color:#e2e8f0}
+.settings-hint{display:block;margin-top:6px;font-size:11px;color:#94a3b8;line-height:1.4}
+.settings-row input[type=checkbox]{width:18px;height:18px;accent-color:#38bdf8;cursor:pointer}
+.theme-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.theme-btn{border:1px solid rgba(148,163,184,.35);background:#1e293b;color:#f1f5f9;border-radius:10px;padding:8px 6px;font-size:12px;font-weight:700;cursor:pointer}
+.theme-btn:hover,.theme-btn.active{border-color:#38bdf8;background:#0c4a6e}
+.settings-card .section-status{background:#334155}
+
+
+/* ===== أيقونات 3D + دوران + أزرار بألوان مختلفة ===== */
+@keyframes hamamsy-icon-spin {
+  from { transform: rotateY(0deg) rotateZ(0deg); }
+  to { transform: rotateY(360deg) rotateZ(360deg); }
+}
+@keyframes hamamsy-icon-float {
+  0%, 100% { transform: translateY(0) rotateY(0deg); }
+  50% { transform: translateY(-3px) rotateY(18deg); }
+}
+
+.feature-icon,
+.hamamsy-feature-row .fi,
+.theme-btn .fi,
+.action-btn .fi {
+  display: inline-grid !important;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  font-size: 22px !important;
+  line-height: 1 !important;
+  background: linear-gradient(145deg, #ffffff, #e2e8f0);
+  box-shadow:
+    0 6px 0 rgba(15, 23, 42, 0.18),
+    0 10px 18px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255,255,255,.9);
+  transform: perspective(400px) rotateX(12deg) rotateY(-8deg);
+  transition: transform .35s ease, box-shadow .25s ease, filter .25s ease;
+  text-shadow: 0 2px 0 rgba(0,0,0,.12);
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.2));
+}
+
+.feature-card:hover .feature-icon,
+.accordion-toggle:hover .feature-icon,
+.hamamsy-feature-row:hover .fi,
+.action-btn:hover .fi,
+.theme-btn:hover {
+  animation: hamamsy-icon-spin 0.9s linear;
+  transform: perspective(400px) rotateX(0deg) rotateY(0deg) scale(1.12);
+  box-shadow:
+    0 2px 0 rgba(15, 23, 42, 0.12),
+    0 14px 24px rgba(14, 165, 233, 0.28),
+    inset 0 1px 0 rgba(255,255,255,.95);
+  filter: drop-shadow(0 6px 10px rgba(14,165,233,.35));
+}
+
+/* ألوان متناوبة لكل صف أداة */
+.hamamsy-feature-row {
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease !important;
+}
+.hamamsy-feature-row:hover {
+  transform: translateY(-3px) scale(1.01) !important;
+  filter: saturate(1.15) brightness(1.03);
+}
+.hamamsy-feature-row.c0 { background: linear-gradient(135deg,#dbeafe,#93c5fd) !important; border-color:#3b82f6 !important; }
+.hamamsy-feature-row.c1 { background: linear-gradient(135deg,#dcfce7,#86efac) !important; border-color:#22c55e !important; }
+.hamamsy-feature-row.c2 { background: linear-gradient(135deg,#ffedd5,#fdba74) !important; border-color:#f97316 !important; }
+.hamamsy-feature-row.c3 { background: linear-gradient(135deg,#ede9fe,#c4b5fd) !important; border-color:#8b5cf6 !important; }
+.hamamsy-feature-row.c4 { background: linear-gradient(135deg,#fce7f3,#f9a8d4) !important; border-color:#ec4899 !important; }
+.hamamsy-feature-row.c5 { background: linear-gradient(135deg,#ccfbf1,#5eead4) !important; border-color:#14b8a6 !important; }
+.hamamsy-feature-row.c6 { background: linear-gradient(135deg,#fef9c3,#fde047) !important; border-color:#eab308 !important; }
+.hamamsy-feature-row.c7 { background: linear-gradient(135deg,#fee2e2,#fca5a5) !important; border-color:#ef4444 !important; }
+
+.hamamsy-feature-row.c0 .fi { background: linear-gradient(145deg,#60a5fa,#2563eb); color:#fff; }
+.hamamsy-feature-row.c1 .fi { background: linear-gradient(145deg,#4ade80,#16a34a); color:#fff; }
+.hamamsy-feature-row.c2 .fi { background: linear-gradient(145deg,#fb923c,#ea580c); color:#fff; }
+.hamamsy-feature-row.c3 .fi { background: linear-gradient(145deg,#a78bfa,#7c3aed); color:#fff; }
+.hamamsy-feature-row.c4 .fi { background: linear-gradient(145deg,#f472b6,#db2777); color:#fff; }
+.hamamsy-feature-row.c5 .fi { background: linear-gradient(145deg,#2dd4bf,#0d9488); color:#fff; }
+.hamamsy-feature-row.c6 .fi { background: linear-gradient(145deg,#facc15,#ca8a04); color:#1c1917; }
+.hamamsy-feature-row.c7 .fi { background: linear-gradient(145deg,#f87171,#dc2626); color:#fff; }
+
+/* أقسام الأكورديون */
+.student-card .feature-icon { background: linear-gradient(145deg,#60a5fa,#2563eb); color:#fff !important; }
+.report-card .feature-icon { background: linear-gradient(145deg,#2dd4bf,#0f766e); color:#fff !important; }
+.attendance-card .feature-icon { background: linear-gradient(145deg,#fb923c,#c2410c); color:#fff !important; }
+.accept-card .feature-icon { background: linear-gradient(145deg,#a78bfa,#6d28d9); color:#fff !important; }
+.expenses-card .feature-icon { background: linear-gradient(145deg,#f472b6,#be185d); color:#fff !important; }
+.settings-card .feature-icon { background: linear-gradient(145deg,#94a3b8,#334155); color:#fff !important; }
+.hamamsy-card .feature-icon { background: linear-gradient(145deg,#38bdf8,#0369a1); color:#fff !important; }
+.stats-card .feature-icon { background: linear-gradient(145deg,#4ade80,#15803d); color:#fff !important; }
+.nationwide-search-card .feature-icon { background: linear-gradient(145deg,#fbbf24,#b45309); color:#fff !important; }
+.admin-card .feature-icon { background: linear-gradient(145deg,#f87171,#991b1b); color:#fff !important; }
+
+.accordion-toggle:hover { filter: brightness(1.06) saturate(1.1); }
+.action-btn {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 0 rgba(15,23,42,.15), 0 12px 20px rgba(15,23,42,.12) !important;
+}
+.action-btn:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 4px 0 rgba(15,23,42,.12), 0 16px 28px rgba(14,165,233,.22) !important;
+}
+.action-btn:active { transform: translateY(1px) !important; box-shadow: 0 2px 0 rgba(15,23,42,.2) !important; }
+
+.theme-btn {
+  box-shadow: 0 5px 0 rgba(15,23,42,.2), 0 8px 14px rgba(15,23,42,.15) !important;
+  transition: transform .2s ease, box-shadow .2s ease !important;
+}
+.theme-btn:hover {
+  transform: translateY(-2px) rotateZ(-2deg) !important;
+  box-shadow: 0 2px 0 rgba(15,23,42,.15), 0 12px 20px rgba(56,189,248,.3) !important;
+}
+.theme-btn:nth-child(1) { background: linear-gradient(135deg,#1e293b,#0f172a) !important; color:#e2e8f0 !important; }
+.theme-btn:nth-child(2) { background: linear-gradient(135deg,#f8fafc,#e2e8f0) !important; color:#0f172a !important; }
+.theme-btn:nth-child(3) { background: linear-gradient(135deg,#0f766e,#042f2e) !important; color:#ecfdf5 !important; }
+.theme-btn:nth-child(4) { background: linear-gradient(135deg,#16a34a,#052e16) !important; color:#f0fdf4 !important; }
+.theme-btn:nth-child(5) { background: linear-gradient(135deg,#7c3aed,#1e1b4b) !important; color:#eef2ff !important; }
+.theme-btn:nth-child(6) { background: linear-gradient(135deg,#ea580c,#1c1917) !important; color:#fff7ed !important; }
+.theme-btn:nth-child(7) { background: linear-gradient(135deg,#dc2626,#1c0a0a) !important; color:#fef2f2 !important; }
+
+.settings-row input[type=checkbox] {
+  width: 22px !important; height: 22px !important;
+  box-shadow: 0 3px 0 rgba(15,23,42,.2);
+}
+
+
+/* عناوين الإعدادات وأدوات الحمامصى — خط أسود */
+.settings-card .accordion-copy b,
+.settings-card .accordion-copy small,
+.hamamsy-card .accordion-copy b,
+.hamamsy-card .accordion-copy small,
+.settings-card .section-status,
+.hamamsy-card .section-status {
+  color: #000000 !important;
+}
+#hamamsy-black-titles { display:none }
+</style>
+
+<style id="hamamsy-tools-card-css">
+#hamamsy-search{
+  width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 12px;border-radius:12px;
+  border:1px solid rgba(148,163,184,.35);background:rgba(255,255,255,.9);font:inherit;direction:rtl
+}
+.hamamsy-stack{display:flex;flex-direction:column;gap:10px;width:100%}
+.hamamsy-cat-label{
+  font-size:12px;font-weight:900;color:#0f766e;margin:4px 2px 0;padding-top:6px
+}
+.hamamsy-feature-row{
+  width:100%;border:none;cursor:pointer;text-align:right;direction:rtl;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+  min-height:64px;padding:12px 14px;border-radius:18px;
+  background:linear-gradient(135deg,#f8fafc,#eef6ff);
+  box-shadow:0 6px 18px rgba(15,23,42,.06);
+  transition:.15s ease;color:#0f172a
+}
+.hamamsy-feature-row:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(15,23,42,.10)}
+.hamamsy-feature-row .fi{font-size:22px;line-height:1;width:36px;text-align:center}
+.hamamsy-feature-row .copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hamamsy-feature-row .copy b{font-size:15px;font-weight:900}
+.hamamsy-feature-row .copy small{font-size:11px;opacity:.75;line-height:1.35}
+.hamamsy-feature-row .badge{
+  font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;white-space:nowrap;
+  background:rgba(15,23,42,.06);color:#0f172a
+}
+/* category color variants like screenshot 1111 */
+.hamamsy-feature-row.cat-students{background:linear-gradient(135deg,#eff6ff,#dbeafe)}
+.hamamsy-feature-row.cat-students .badge{background:#dbeafe;color:#1d4ed8}
+.hamamsy-feature-row.cat-reports{background:linear-gradient(135deg,#ecfdf5,#d1fae5)}
+.hamamsy-feature-row.cat-reports .badge{background:#d1fae5;color:#047857}
+.hamamsy-feature-row.cat-teachers{background:linear-gradient(135deg,#ecfeff,#cffafe)}
+.hamamsy-feature-row.cat-teachers .badge{background:#cffafe;color:#0e7490}
+.hamamsy-feature-row.cat-results{background:linear-gradient(135deg,#fff7ed,#ffedd5)}
+.hamamsy-feature-row.cat-results .badge{background:#ffedd5;color:#c2410c}
+.hamamsy-feature-row.cat-classes{background:linear-gradient(135deg,#f5f3ff,#ede9fe)}
+.hamamsy-feature-row.cat-classes .badge{background:#ede9fe;color:#6d28d9}
+.hamamsy-feature-row.cat-help{background:linear-gradient(135deg,#f8fafc,#e2e8f0)}
+.hamamsy-feature-row.cat-help .badge{background:#e2e8f0;color:#334155}
+.hamamsy-feature-row.cat-fees{background:linear-gradient(135deg,#fffbeb,#fef3c7)}
+.hamamsy-feature-row.cat-fees .badge{background:#fef3c7;color:#b45309}
+#hamamsy-tools-status{font-size:11px;color:#64748b;min-height:16px;margin:4px 2px 0}
+.support-card,.whatsapp-link,.account-request-modal,.request-setting-btn,.whatsapp-setting-btn{display:none!important}
+</style>
+
+
+
+
+<style id="hamamsy-ui-fix">
+/* ===== Logo banner: fill space like a real banner ===== */
+.brand-area{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:4px 0!important;
+  min-height:auto!important;
+}
+.brand-banner-img,
+.auth-brand-banner{
+  display:block!important;
+  width:min(100%,520px)!important;
+  height:auto!important;
+  max-height:110px!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  border-radius:16px!important;
+  background:linear-gradient(180deg,#faf7f0,#f3efe6)!important;
+  box-shadow:0 10px 28px rgba(15,23,42,.14)!important;
+  border:1px solid #e8e0d0!important;
+  padding:4px 8px!important;
+}
+.auth-brand{ padding:6px 0 2px!important; }
+.auth-brand-logo{ display:none!important; }
+
+/* ===== Black readable text on light cards ===== */
+.accordion-toggle{
+  color:#0f172a !important;
+}
+.accordion-copy,
+.accordion-copy b,
+.accordion-copy small,
+.feature-card .accordion-copy b,
+.feature-card .accordion-copy small,
+.hamamsy-card .accordion-copy b,
+.hamamsy-card .accordion-copy small,
+.settings-card .accordion-copy b,
+.settings-card .accordion-copy small{
+  color:#0f172a !important;
+  opacity:1 !important;
+}
+.accordion-copy b{
+  font-weight:800 !important;
+  font-size:16px !important;
+}
+.accordion-copy small{
+  color:#1e293b !important;
+  font-weight:600 !important;
+  opacity:1 !important;
+}
+.section-status{
+  color:#0f172a !important;
+  background:#e2e8f0 !important;
+  border:1px solid #cbd5e1 !important;
+}
+.feature-title,
+.feature-desc,
+.row-title,
+.panel-title,
+.section-title,
+.settings-title,
+#settingsTitle{
+  color:#0f172a !important;
+  opacity:1 !important;
+}
+/* keep arrow visible */
+.accordion-arrow{ color:#0f172a !important; opacity:.85 !important; }
+</style>
+
+
+<style id="hamamsy-black-always">
+html body, html body.theme-dark, html body.theme-light,
+.theme-dark .accordion-toggle, .accordion-toggle,
+.theme-dark .accordion-copy, .accordion-copy,
+.theme-dark .accordion-copy b, .accordion-copy b,
+.theme-dark .accordion-copy small, .accordion-copy small,
+.theme-dark .section-status, .section-status,
+.theme-dark .feature-title, .feature-title,
+.theme-dark .feature-desc, .feature-desc,
+.theme-dark .accordion-arrow, .accordion-arrow {
+  color: #000000 !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+.theme-dark .accordion-copy small, .accordion-copy small {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+.theme-dark .section-status, .section-status {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+</style>
+
+  <link rel="stylesheet" href="popup-skins.css">
+</head>
+<body>
+<section class="auth-gate" hidden="" id="hamamsy-auth-gate">
+<button aria-label="إغلاق الأداة" class="auth-close-window" id="btn-close-auth" title="إغلاق الأداة" type="button">✕</button>
+<div class="auth-card">
+<div class="auth-brand">
+<img class="auth-brand-banner" src="assets/hamamsy-banner-wide.png" alt="الحمامصى للتصميم والبرمجيات" width="420" height="96">
+</div>
+<div class="auth-welcome">تسجيل الدخول</div>
+<p class="auth-note">سجّل الدخول بالحساب الذي تم تفعيله لك.</p>
+<form autocomplete="on" class="login-form" id="hamamsy-login-form" novalidate>
+<label for="hamamsy-username">اسم المستخدم</label>
+<input autocomplete="username" id="hamamsy-username" inputmode="text" name="username" placeholder="اسم المستخدم" required="" type="text" spellcheck="false" autocapitalize="none"/>
+<label for="hamamsy-password">كلمة المرور</label>
+<input autocomplete="current-password" id="hamamsy-password" name="password" placeholder="كلمة المرور" required="" type="password"/>
+<label class="remember-login-row" for="hamamsy-remember-login"><input id="hamamsy-remember-login" type="checkbox" checked> <span>حفظ تسجيل الدخول على هذا الجهاز</span></label>
+<button class="login-submit" id="hamamsy-login-submit" type="submit">دخول</button>
+</form>
+<div class="login-message" hidden="" id="hamamsy-login-message"></div>
+<div class="pin-tip" id="hamamsy-pin-tip" hidden>
+  <div class="pin-tip-icon">📌</div>
+  <div class="pin-tip-copy"><b>ثبّت أدوات الحمامصى في شريط المتصفح</b><small>اضغط زر الإضافات 🧩 ثم علامة التثبيت 📌 بجوار «الحمامصى» لسهولة الوصول.</small></div>
+  <button id="btn-pin-tip-done" type="button">تم</button>
+</div>
+<div class="security-note">🔐 عند تفعيل «حفظ تسجيل الدخول» يتم حفظ جلسة آمنة فقط، ولا يتم حفظ كلمة المرور نفسها.</div>
+</div>
+</section>
+<div class="app-shell" id="hamamsy-app-shell">
+<div class="container">
+<header class="topbar">
+<button aria-label="إغلاق" class="close-popup-btn" id="btn-close-popup" title="إغلاق الأداة" type="button">✕</button>
+<div class="topbar-head">
+<div class="brand-area">
+<img class="brand-banner-img" src="assets/hamamsy-banner-wide.png" alt="الحمامصى للتصميم والبرمجيات" width="420" height="96">
+</div>
+<div class="top-status-group">
+<span class="version-chip" id="hamamsy-version-top">v4.176.24</span>
+<span class="status-badge site-waiting" id="hamamsy-site-status">انتظار موقع الوزارة</span>
+</div>
+</div>
+<div class="topbar-controls">
+<div class="account-chip">
+<span class="account-avatar">👤</span>
+<span class="user-badge" id="hamamsy-user-badge">حساب مرخّص</span>
+<span class="license-mini" id="hamamsy-license-mini" hidden></span>
+</div>
+<button class="large-window-btn" id="btn-open-large-window" title="فتح النافذة الكبيرة مستقلة لا تُغلق عند النقر خارجها" type="button">⛶ نافذة أكبر</button>
+<button class="stop-btn" id="btn-stop-active" title="إيقاف العملية الحالية" type="button">⏹ إيقاف</button>
+<button class="logout-btn" id="hamamsy-logout" title="تسجيل الخروج" type="button">تسجيل الخروج</button>
+</div>
+</header>
+<section aria-label="اختيار المرحلة التعليمية" class="stage-toolbar">
+<div class="stage-title">
+<span class="stage-icon">🎒</span>
+<div>
+<b>المرحلة التعليمية</b>
+<small>يتم تطبيق الاختيار على كل وظائف الطلاب والتقارير</small>
+</div>
+</div>
+<select class="stage-select" id="stage-select">
+<option disabled="" selected="" value="">اختر المرحلة...</option>
+<option value="KG">رياض الأطفال</option>
+<option value="PRIMARY">المرحلة الابتدائية</option>
+<option value="PREP">المرحلة الإعدادية</option>
+<option value="GENERAL_SECONDARY">الثانوي العام</option>
+<option value="TECHNICAL_SECONDARY">الثانوي الفني (3–5 سنوات)</option>
+</select>
+</section>
+<main class="accordion-stack">
+<section class="feature-card accordion-card stats-card" data-section="stats">
+<button aria-expanded="false" class="accordion-toggle" type="button">
+<span class="feature-icon">📊</span>
+<span class="accordion-copy">
+<b>إحصاء المدرسة</b>
+<small>أعداد الطلاب والفصول والنوع والحالات بدقة وسرعة</small>
+</span>
+<span class="section-status">إحصاء</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel">
+<div class="school-stats-actions">
+<button class="action-btn stats-primary" id="btn-school-stats-refresh" type="button">🔄 تحديث إحصاء المدرسة</button>
+<button class="action-btn stats-outline" id="btn-school-stats-export" type="button" disabled>📥 تصدير Excel</button>
+</div>
+<div id="school-stats-empty" class="school-stats-empty">آخر إحصاء محفوظ يظل داخل الأداة ولا يتغير إلا عند الضغط على «تحديث إحصاء المدرسة».</div>
+<div id="school-stats-content" hidden>
+<div class="school-stats-meta" id="school-stats-meta"></div>
+<div class="school-stats-cards">
+<div class="stat-mini"><b id="stat-school-total">0</b><span>إجمالي الطلاب</span></div>
+<div class="stat-mini"><b id="stat-school-boys">0</b><span>بنين</span></div>
+<div class="stat-mini"><b id="stat-school-girls">0</b><span>بنات</span></div>
+<div class="stat-mini"><b id="stat-school-classes">0</b><span>الفصول</span></div>
+<div class="stat-mini"><b id="stat-school-homes">0</b><span>طلاب المنازل</span></div>
+<div class="stat-mini"><b id="stat-school-integrated">0</b><span>طلاب الدمج</span></div>
+</div>
+<div class="school-stats-subtitle">حالات الطلاب</div>
+<div id="school-stats-statuses" class="school-stats-statuses"></div>
+
+<div class="school-stats-subtitle">إحصاء الصفوف بالتفصيل</div>
+<div class="school-stats-table-wrap">
+<table class="school-stats-table">
+<thead><tr id="school-stats-grade-head"></tr></thead>
+<tbody id="school-stats-grade-body"></tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section class="feature-card accordion-card student-card" data-section="students">
+<button aria-expanded="false" class="accordion-toggle" type="button">
+<span class="feature-icon">👥</span>
+<span class="accordion-copy">
+<b>بيانات الطلاب</b>
+<small>سحب عادي أو عميق للصف أو جميع الصفوف</small>
+</span>
+<span class="section-status">الطلاب</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel">
+<div class="student-workspace">
+<div class="student-mode-card">
+<div class="student-mode-head">
+<label class="student-scrape-mode-label">نوع السحب</label>
+<small class="student-mode-caption">اختر الطريقة المناسبة ثم ابدأ السحب</small>
+</div>
+<div class="student-scrape-mode" role="group" aria-label="نوع سحب بيانات الطلاب">
+<button class="student-scrape-mode-btn is-active" id="btn-student-mode-normal" type="button" aria-pressed="true">
+<span class="student-mode-title">⚡ سحب عادي</span>
+<span class="student-mode-desc">أسرع للبيانات الأساسية</span>
+</button>
+<button class="student-scrape-mode-btn" id="btn-student-mode-deep" type="button" aria-pressed="false">
+<span class="student-mode-title">🔎 سحب عميق</span>
+<span class="student-mode-desc">أدق للبيانات الكاملة</span>
+</button>
+</div>
+<small class="student-scrape-mode-hint" id="student-scrape-mode-hint">السحب العادي أسرع ويجمع بيانات القائمة الحالية.</small>
+</div>
+<div class="student-grade-card field-block compact-field">
+<div class="student-card-head">
+<label>الصف الدراسي</label>
+<button class="icon-btn student-outline" id="btn-refresh-grades" title="تحديث الصفوف" type="button">↻</button>
+</div>
+<div class="grade-picker-row student-grade-row">
+<div class="hamamsy-grade-picker" id="grade-picker">
+<input id="grade-select" type="hidden" value=""/>
+<button aria-expanded="false" aria-haspopup="listbox" class="grade-picker-button" id="grade-picker-button" type="button">اختر المرحلة أولًا...</button>
+<div aria-label="الصفوف الدراسية" class="grade-picker-menu" id="grade-picker-menu" role="listbox"></div>
+</div>
+</div>
+</div>
+<div class="student-actions-card action-grid two-actions">
+<button class="action-btn student-primary" id="btn-export-single" type="button">📌 سحب بيانات الصف</button>
+<button class="action-btn student-outline" id="btn-export-all" type="button">📚 سحب كل الصفوف</button>
+</div>
+</div>
+</div>
+</section><section class="feature-card accordion-card report-card" data-section="reports">
+<button aria-expanded="false" class="accordion-toggle" type="button">
+<span class="feature-icon report-icon">PDF</span>
+<span class="accordion-copy">
+<b>التقارير وقوائم الفصول PDF</b>
+<small>تنزيل قوائم الفصول ودمجها حسب الصف المختار</small>
+</span>
+<span class="section-status">PDF</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel">
+<div class="panel-grid two-col">
+<div class="field-block">
+<label for="class-report-grade-select">الصف المطلوب</label>
+<select class="custom-select" id="class-report-grade-select">
+<option disabled="" selected="" value="">اختر الصف المطلوب...</option>
+</select>
+</div>
+<div class="action-grid align-end">
+<button class="action-btn report-primary" id="btn-class-report" type="button">📑 تنزيل ودمج قوائم الفصول PDF</button>
+</div>
+</div>
+</div>
+</section><section class="feature-card accordion-card attendance-card" data-section="attendance">
+<button aria-expanded="false" class="accordion-toggle" type="button">
+<span class="feature-icon">🗓️</span>
+<span class="accordion-copy">
+<b>الحضور والغياب</b>
+<small>فتح صفحة تسجيل الغياب السريع في تبويب الطلاب نفسه</small>
+</span>
+<span class="section-status">الغياب</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel">
+<div class="single-action-row">
+<button class="action-btn attendance-primary" id="btn-quick-attendance" type="button">📝 فتح تسجيل الغياب السريع</button>
+</div>
+</div>
+</section><section class="feature-card accordion-card expenses-card" data-section="expenses">
+<button aria-expanded="false" class="accordion-toggle" type="button">
+<span class="feature-icon">💰</span>
+<span class="accordion-copy">
+<b>المصروفات والإعفاءات</b>
+<small>تحليل المسددين وغير المسددين والإعفاءات في ملف واحد</small>
+</span>
+<span class="section-status">مالي</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel">
+  <div class="school-stats-actions">
+    <button class="action-btn stats-primary" id="btn-expenses-refresh" type="button">💰 تحليل المصروفات والإعفاءات</button>
+    <button class="action-btn stats-outline" id="btn-expenses-export" type="button" disabled>📥 تصدير Excel شامل</button>
+  </div>
+  <div id="expenses-empty" class="school-stats-empty">آخر تحليل محفوظ يظل داخل الأداة ولا يتغير إلا عند الضغط على «تحليل المصروفات والإعفاءات».</div>
+  <div id="expenses-content" hidden>
+    <div class="school-stats-meta" id="expenses-meta"></div>
+    <div class="school-stats-cards expenses-stats-cards">
+      <button class="stat-mini expenses-stat" data-exp-cat="all"><b id="expense-total">0</b><span>إجمالي الطلاب</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="homes"><b id="expense-homes">0</b><span>منازل</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="paid"><b id="expense-paid">0</b><span>المسددون</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="reportOnly"><b id="expense-report-only">0</b><span>مسددون بالتقرير وغير موجودين حاليًا</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="unpaid"><b id="expense-unpaid">0</b><span>غير المسددين</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="allExemptions"><b id="expense-all-exemptions">0</b><span>كل الإعفاءات</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="fullExempt"><b id="expense-full">0</b><span>إعفاء وفق القرار</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="partialExempt"><b id="expense-partial">0</b><span>تخفيض 50%</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="due"><b id="expense-due">0</b><span>مطلوب السداد</span></button>
+      <button class="stat-mini expenses-stat" data-exp-cat="review"><b id="expense-review">0</b><span>يحتاج مراجعة</span></button>
+    </div>
+    <div class="school-stats-empty expenses-note">طلاب «منازل» يظهرون في كارت مستقل ولا يدخلون ضمن غير المسددين أو المطلوب منهم السداد. «مطلوب السداد» يستبعد المعفيين وفق القرار، ويشمل أصحاب التخفيض 50% بالقيمة المخفضة.</div>
+  </div>
+</div>
+</section><section class="feature-card accordion-card nationwide-search-card" data-section="nationwide-search">
+<button aria-expanded="false" class="accordion-toggle" type="button"><span class="feature-icon">🔎</span><span class="accordion-copy"><b>بحث عن طالب في أي مدرسة</b><small>بحث قومي/كود — يشمل المدارس الأخرى بعد تسجيل الدخول على بوابة التلميذ</small></span><span class="section-status">بحث شامل</span><span class="accordion-arrow">▼</span></button>
+<div class="accordion-panel"><div class="field-block"><label for="nationwide-student-national-id">الرقم القومي أو كود الطالب</label><input id="nationwide-student-national-id" type="text" inputmode="numeric" maxlength="20" placeholder="رقم قومي 14 رقمًا أو كود الطالب"><small style="display:block;margin-top:6px;line-height:1.45;opacity:.9;">ملحوظة: البحث بالكود داخل مدرستك فقط · البحث بالرقم القومي يشمل المدارس الأخرى</small></div><div class="single-action-row"><button class="action-btn stats-primary" id="btn-nationwide-student-search" type="button">🔎 بحث عن الطالب</button></div><div id="nationwide-student-result" class="nationwide-student-result" hidden></div></div>
+</section><section class="feature-card accordion-card accept-card" data-section="accept">
+<button aria-expanded="false" class="accordion-toggle" type="button">
+<span class="feature-icon">📁</span>
+<span class="accordion-copy">
+<b>قبول ملفات الطلاب الجدد</b>
+<small>فتح صفحة القبول وتشغيل استيراد Excel واستلام الأوراق</small>
+</span>
+<span class="section-status">القبول</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel">
+<div class="single-action-row">
+<button class="action-btn accept-primary" id="btn-open-accept-list" type="button">📥 فتح صفحة قبول الملفات</button>
+</div>
+</div>
+</section>
+
+
+<section class="feature-card accordion-card settings-card" data-section="settings">
+<button aria-expanded="false" class="accordion-toggle" type="button">
+<span class="feature-icon">⚙️</span>
+<span class="accordion-copy">
+<b>الإعدادات</b>
+<small>النسخ · الجلسة · الشبكة · الاستايلات</small>
+</span>
+<span class="section-status">إعدادات</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel">
+<div class="settings-panel">
+  <div class="settings-group">
+    <label class="settings-row">
+      <span class="settings-label">📋 تفعيل النسخ من المواقع</span>
+      <input type="checkbox" id="set-force-copy" />
+    </label>
+    <small class="settings-hint">يسمح بالنسخ واللصق حتى لو الموقع يمنع ذلك</small>
+  </div>
+  <div class="settings-group">
+    <label class="settings-row">
+      <span class="settings-label">⏱️ شريط الجلسة</span>
+      <input type="checkbox" id="set-session-bar" />
+    </label>
+    <small class="settings-hint">تنبيه قبل انتهاء الجلسة + حفظ التقدم</small>
+  </div>
+  <div class="settings-group">
+    <label class="settings-row">
+      <span class="settings-label">📶 إظهار حالة الشبكة</span>
+      <input type="checkbox" id="set-network-badge" />
+    </label>
+    <small class="settings-hint">شارة على الصفحة تقيس سرعة الشبكة وتكيّف التأخير</small>
+  </div>
+  <div class="settings-group">
+    <div class="theme-studio">
+      <div class="settings-label">🎨 لون الواجهة</div>
+      <div class="theme-presets" id="theme-presets">
+        <button type="button" class="theme-btn" data-theme="dark"><span class="swatch"></span>داكن</button>
+        <button type="button" class="theme-btn" data-theme="light"><span class="swatch"></span>فاتح</button>
+        <button type="button" class="theme-btn" data-theme="ocean"><span class="swatch"></span>محيطي</button>
+        <button type="button" class="theme-btn" data-theme="forest"><span class="swatch"></span>أخضر</button>
+        <button type="button" class="theme-btn" data-theme="royal"><span class="swatch"></span>بنفسجي</button>
+        <button type="button" class="theme-btn" data-theme="sunset"><span class="swatch"></span>غروب</button>
+        <button type="button" class="theme-btn" data-theme="crimson"><span class="swatch"></span>قرمزي</button>
+        <button type="button" class="theme-btn" data-theme="gold"><span class="swatch"></span>ذهبي</button>
+        <button type="button" class="theme-btn" data-theme="navy"><span class="swatch"></span>كحلي</button>
+        <button type="button" class="theme-btn" data-theme="slate"><span class="swatch"></span>رمادي</button>
+      </div>
+      <div class="theme-studio-title">🧩 شكل الواجهة (بدون التأثير على الأدوات)</div>
+      <div class="skin-presets" id="skin-presets">
+        <button type="button" class="skin-btn" data-skin="classic"><span class="swatch"></span>كلاسيك</button>
+        <button type="button" class="skin-btn" data-skin="glass"><span class="swatch"></span>زجاجي</button>
+        <button type="button" class="skin-btn" data-skin="royal"><span class="swatch"></span>ملكي</button>
+        <button type="button" class="skin-btn" data-skin="soft"><span class="swatch"></span>ناعم</button>
+        <button type="button" class="skin-btn" data-skin="sharp"><span class="swatch"></span>حاد</button>
+        <button type="button" class="skin-btn" data-skin="compact"><span class="swatch"></span>مدمج</button>
+      </div>
+      <button type="button" class="action-btn" id="btn-open-theme-panel" style="margin-top:4px;width:100%">فتح لوحة التخصيص على الصفحة</button>
+      <small class="settings-hint">اللون والشكل يُحفظان تلقائيًا ويطبّقان على البوب أب وواجهات الأدوات — دون تغيير أكواد التشغيل.</small>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="feature-card accordion-card hamamsy-card is-open" data-section="hamamsy-tools">
+<button aria-expanded="true" class="accordion-toggle" type="button">
+<span class="feature-icon">🛠️</span>
+<span class="accordion-copy">
+<b>أدوات الحمامصى</b>
+<small>للتصميم والبرمجيات — طلاب · تقارير · إعدادات</small>
+</span>
+<span class="section-status">مجموعة</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel" style="display:block">
+<input id="hamamsy-search" type="search" placeholder="بحث عن أداة...">
+<div id="hamamsy-tools-grid" class="hamamsy-stack"></div>
+<p id="hamamsy-tools-status"></p>
+</div>
+</section>
+
+
+<section class="feature-card accordion-card admin-card" data-section="admin" id="hamamsy-admin-section" hidden>
+<button aria-expanded="false" class="accordion-toggle" type="button">
+<span class="feature-icon">🛡️</span>
+<span class="accordion-copy">
+<b>إدارة طلبات الحسابات</b>
+<small>مراجعة الطلبات والموافقة والرفض والتفعيل</small>
+</span>
+<span class="section-status admin-status">إدارة</span>
+<span class="accordion-arrow">▼</span>
+</button>
+<div class="accordion-panel">
+<button type="button" class="admin-open-window-btn" id="btn-open-admin-window">🛡️ فتح لوحة الإدارة الكبيرة</button>
+<div class="admin-tabs">
+<button type="button" class="admin-tab-btn active" id="btn-admin-tab-requests">📥 الطلبات</button>
+<button type="button" class="admin-tab-btn" id="btn-admin-tab-licenses">👥 الحسابات</button>
+</div>
+<div id="admin-requests-view">
+<div class="admin-toolbar">
+<button class="admin-refresh-btn" id="btn-admin-refresh-requests" type="button">↻ تحديث الطلبات</button>
+<span id="admin-request-count" class="admin-request-count">—</span>
+</div>
+<div id="admin-requests-message" class="admin-requests-message" hidden></div>
+<div id="admin-requests-list" class="admin-requests-list"></div>
+</div>
+<div id="admin-licenses-view" hidden>
+<div class="admin-toolbar admin-license-toolbar">
+<input id="admin-license-search" type="search" placeholder="بحث باسم المستخدم أو البريد" autocomplete="off">
+<button class="admin-refresh-btn" id="btn-admin-refresh-licenses" type="button">↻ تحديث الحسابات</button>
+<span id="admin-license-count" class="admin-request-count">—</span>
+</div>
+<div id="admin-licenses-message" class="admin-requests-message" hidden></div>
+<div id="admin-licenses-list" class="admin-licenses-list"></div>
+</div>
+</div>
+</section></main>
+<footer class="footer">
+</footer>
+</div>
+</div>
+<section aria-labelledby="hamamsy-help-title" aria-modal="true" class="help-modal" hidden="" id="hamamsy-help-modal" role="dialog">
+<div class="help-card">
+<div class="help-head">
+<div>
+<b id="hamamsy-help-title">شرح استخدام أدوات الحمامصى</b>
+<small>دليل سريع موجه للمستخدمين</small>
+</div>
+<button aria-label="إغلاق الشرح" class="help-close" id="btn-close-help" type="button">×</button>
+</div>
+<div class="help-body">
+<article><b>1) اختر المرحلة التعليمية</b><p>ابدأ دائمًا من الشريط العلوي وحدد المرحلة. سيتم تطبيق الاختيار على وظائف الطلاب وقوائم الفصول.</p></article>
+<article><b>2) افتح القسم المطلوب</b><p>اضغط السهم بجوار اسم القسم لعرض أدواته. يتم إغلاق أي قسم آخر تلقائيًا لتبقى الواجهة مرتبة.</p></article>
+<article><b>3) الطلاب والتقارير</b><p>اختر الصف ثم شغّل السحب أو قوائم الفصول. الأداة تعيد استخدام تبويب موقع الطلاب المفتوح بدل إنشاء تبويبات زائدة.</p></article>
+<article><b>5) قبول الملفات</b><p>افتح صفحة القبول ثم استخدم شريط الأداة داخل الصفحة لاستيراد Excel وتنفيذ الاستلام.</p></article>
+<article><b>6) إيقاف العمل</b><p>زر «إيقاف» أعلى الأداة يرسل أمر إيقاف موحد للعمليات الجارية، ومنها سحب قوائم الفصول.</p></article>
+<article><b>معلومة</b><p>ظهور Service Worker على أنه Inactive في صفحة الإضافات أمر طبيعي؛ Chrome يشغله عند الحاجة ثم يوقفه لتوفير الموارد.</p></article>
+</div>
+</div>
+</section>
+<div class="hamamsy-notice-overlay" id="hamamsy-notice-overlay" hidden>
+  <div class="hamamsy-notice-card" id="hamamsy-notice-card" role="alertdialog" aria-modal="true" aria-labelledby="hamamsy-notice-title">
+    <div class="hamamsy-notice-icon" id="hamamsy-notice-icon">ℹ️</div>
+    <div class="hamamsy-notice-content">
+      <b id="hamamsy-notice-title">تنبيه</b>
+      <div id="hamamsy-notice-message"></div>
+    </div>
+    <div class="hamamsy-notice-actions">
+      <button type="button" id="hamamsy-notice-open-file" class="hamamsy-notice-open-file" hidden>📂 فتح الملف</button>
+      <button type="button" id="hamamsy-notice-ok" class="hamamsy-notice-ok" aria-label="إغلاق التنبيه" title="إغلاق">✕</button>
+    </div>
+  </div>
+</div>
+<section class="admin-action-modal" id="admin-action-modal" hidden role="dialog" aria-modal="true" aria-labelledby="admin-action-title">
+  <div class="admin-action-card">
+    <div class="admin-action-head">
+      <div><b id="admin-action-title">تفعيل الطلب</b><small id="admin-action-subtitle">أدخل بيانات التفعيل</small></div>
+      <button type="button" class="admin-action-close" id="btn-close-admin-action" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="admin-action-summary" id="admin-action-summary"></div>
+    <div class="admin-action-two-col">
+      <div><label for="admin-paid-days">مدة المدفوع بالأيام</label><input id="admin-paid-days" type="number" min="1" value="365"></div>
+      <div><label for="admin-max-devices">عدد الأجهزة</label><input id="admin-max-devices" type="number" min="1" value="1"></div>
+    </div>
+    <div class="admin-action-note">الحساب التجريبي يُنشأ ويُفعّل تلقائيًا لمدة يوم واحد. للحساب المدفوع تُستخدم المدة المكتوبة بالأعلى. سيتم إنشاء اسم مستخدم وكلمة مرور آليًا بدون الدخول إلى Authentication.</div>
+    <div class="admin-created-account" id="admin-created-account" hidden>
+      <b>بيانات الحساب الجديد</b>
+      <div><span>اسم المستخدم</span><strong id="admin-created-username">—</strong></div>
+      <div><span>كلمة المرور</span><strong id="admin-created-password">—</strong></div>
+      <button type="button" id="btn-copy-created-account" class="admin-copy-account">📋 نسخ بيانات الحساب</button>
+    </div>
+    <button type="button" class="admin-activate-confirm" id="btn-admin-activate-confirm">✅ إنشاء الحساب وتفعيله</button>
+  </div>
+</section>
+<script src="hamamsy-dialogs.js"></script>
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
+<script src="popup.js"></script>
+
+<section id="expenses-detail-modal" class="school-stats-detail-modal" hidden>
+  <div class="school-stats-detail-card">
+    <div class="school-stats-detail-head">
+      <div><b id="expenses-detail-title">تفاصيل المصروفات</b><small id="expenses-detail-count">0 طالب</small></div>
+      <button id="expenses-detail-close" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="school-stats-detail-tools">
+      <input id="expenses-detail-search" type="search" placeholder="بحث بالاسم أو الكود أو الرقم القومي...">
+      <button id="expenses-detail-export" type="button">📥 تصدير القائمة Excel</button>
+    </div>
+    <div class="school-stats-detail-table-wrap">
+      <table class="school-stats-detail-table">
+        <thead><tr>
+          <th>م</th><th>اسم التلميذ</th><th>كود التلميذ</th><th>الرقم القومي</th><th>الصف</th><th>الفصل</th><th>مسدد</th><th>نوع الإعفاء</th><th>النسبة</th><th>الحالة المالية</th>
+        </tr></thead>
+        <tbody id="expenses-detail-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section id="school-stats-detail-modal" class="school-stats-detail-modal" hidden>
+  <div class="school-stats-detail-card">
+    <div class="school-stats-detail-head">
+      <div>
+        <b id="school-stats-detail-title">تفاصيل الإحصاء</b>
+        <small id="school-stats-detail-count">0 طالب</small>
+      </div>
+      <button id="school-stats-detail-close" type="button" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="school-stats-detail-tools">
+      <input id="school-stats-detail-search" type="search" placeholder="بحث بالاسم أو الكود أو الرقم القومي...">
+      <button id="school-stats-detail-export" type="button">📥 تصدير القائمة Excel</button>
+    </div>
+
+    <div class="school-stats-detail-table-wrap">
+      <table class="school-stats-detail-table">
+        <thead>
+          <tr>
+            <th>م</th>
+            <th>اسم التلميذ</th>
+            <th>كود التلميذ</th>
+            <th>الرقم القومي</th>
+            <th>الصف</th>
+            <th>الفصل</th>
+            <th>النوع</th>
+            <th>نوع التعليم</th>
+            <th>الدمج</th>
+            <th>نوع الدمج</th>
+            <th>حالة القيد</th>
+          </tr>
+        </thead>
+        <tbody id="school-stats-detail-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
